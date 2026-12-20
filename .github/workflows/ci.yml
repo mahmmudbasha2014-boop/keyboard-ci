@@ -13,9 +13,11 @@ jobs:
         with:
           distribution: temurin
           java-version: '17'
-      - uses: android-actions/setup-android@v3
       - name: SDK packages
-        run: sdkmanager "platforms;android-33" "build-tools;33.0.1"
+        run: |
+          SDKMGR=$(ls "$ANDROID_HOME"/cmdline-tools/*/bin/sdkmanager | head -1)
+          yes | "$SDKMGR" --licenses > /dev/null 2>&1 || true
+          "$SDKMGR" "platforms;android-33" "build-tools;33.0.1"
       - name: Unit and render tests
         run: ./gradlew testDebugUnitTest --no-daemon
       - name: Build debug apk
@@ -40,9 +42,11 @@ jobs:
         with:
           distribution: temurin
           java-version: '17'
-      - uses: android-actions/setup-android@v3
       - name: SDK packages
-        run: sdkmanager "platforms;android-33" "build-tools;33.0.1" "system-images;android-30;google_apis;x86_64"
+        run: |
+          SDKMGR=$(ls "$ANDROID_HOME"/cmdline-tools/*/bin/sdkmanager | head -1)
+          yes | "$SDKMGR" --licenses > /dev/null 2>&1 || true
+          "$SDKMGR" "platforms;android-33" "build-tools;33.0.1"
       - name: Build debug apk
         run: ./gradlew assembleDebug --no-daemon
       - name: Emulator test
@@ -62,5 +66,5 @@ jobs:
       - uses: actions/upload-artifact@v4
         if: always()
         with:
-          name: emulator-log
+          name: ui-dump
           path: /tmp/ui.xml
