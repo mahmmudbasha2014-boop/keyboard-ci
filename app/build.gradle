@@ -1,0 +1,53 @@
+plugins { id 'com.android.application' }
+
+def ksFile = System.getenv('KS_FILE') ?: '/workspace/keys/keyboard.jks'
+def ksPassFile = System.getenv('KS_PASS_FILE') ?: '/workspace/keys/keyboard.pass'
+def ksPass = file(ksPassFile).exists() ? file(ksPassFile).text.trim() : 'android'
+
+android {
+    namespace 'com.mahmoud.bigkeyboard'
+    compileSdk 33
+
+    defaultConfig {
+        applicationId 'com.mahmoud.bigkeyboard'
+        minSdk 23
+        targetSdk 33
+        versionCode 1
+        versionName '1.0'
+    }
+
+    signingConfigs {
+        release {
+            storeFile file(ksFile)
+            storePassword ksPass
+            keyAlias 'keyboard'
+            keyPassword ksPass
+        }
+    }
+
+    buildTypes {
+        release {
+            minifyEnabled false
+            signingConfig signingConfigs.release
+        }
+    }
+
+    compileOptions {
+        sourceCompatibility JavaVersion.VERSION_11
+        targetCompatibility JavaVersion.VERSION_11
+    }
+
+    testOptions {
+        unitTests {
+            includeAndroidResources = true
+            all { Test t -> t.testLogging { events "passed", "skipped", "failed"; showStandardStreams = true } }
+        }
+    }
+
+    lint { abortOnError false }
+}
+
+dependencies {
+    testImplementation 'junit:junit:4.13.2'
+    testImplementation 'org.robolectric:robolectric:4.11.1'
+}
